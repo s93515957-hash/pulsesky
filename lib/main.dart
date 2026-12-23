@@ -577,5 +577,76 @@ class _ChatView extends StatelessWidget {
         Text("Let's Stay Connected", style: TextStyle(color: t.text, fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 14),
         SizedBox(
-          height: 82,
-       
+                    height: 82,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              _avatarBubble('🎧', 'Aarav', true, t),
+              _avatarBubble('🔥', 'Riya', false, t),
+              _avatarBubble('⚡', 'Kabir', false, t),
+              _avatarBubble('🌟', 'Meera', false, t),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _avatarBubble(String emoji, String name, bool live, PulseTheme t) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 14),
+      child: Column(children: [
+        Container(
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: t.surface2,
+            border: Border.all(color: live ? t.accent : t.border, width: 2),
+          ),
+          child: Center(child: Text(emoji, style: const TextStyle(fontSize: 22))),
+        ),
+        const SizedBox(height: 4),
+        Text(name, style: TextStyle(color: t.text, fontSize: 11)),
+      ]),
+    );
+  }
+}
+
+/// VIEW 4: Music View
+class _MusicView extends StatelessWidget {
+  final PulseTheme t;
+  const _MusicView({required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: t.surface,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: t.border),
+          ),
+          child: Column(children: [
+            Container(
+              width: 130,
+              height: 130,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(colors: [t.accent, t.accent2]),
+              ),
+              child: const Center(child: Icon(Icons.music_note_rounded, color: Colors.white, size: 54)),
+            ),
+            const SizedBox(height: 14),
+            Text('Midnight Runner', style: TextStyle(color: t.text, fontSize: 18, fontWeight: FontWeight.w800)),
+            Text('PulseSky Radio • 128 BPM', style: TextStyle(color: t.muted, fontSize: 12)),
+          ]),
+        ),
+      ],
+    );
+  }
+}
+
