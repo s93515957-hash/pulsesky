@@ -37,10 +37,10 @@ class _ChatViewState extends State<ChatView> {
   Color get _accent => const Color(0xFF00E5FF);
 
   // Sample stories list (Instagram style)
-  final List> _stories = [
-    {'name': 'Your Story', 'id': 'me', 'emoji': '🏃'},
+  final List _stories = [
+    {'name': 'Your Story', 'id': 'mrscrown_15', 'emoji': '🏃'},
     {'name': 'Aarav', 'id': 'aarav_02', 'emoji': '🔥'},
-    {'name': 'Riya', 'id': 'riya_03', 'emoji': '🎧'},
+    {'name': 'Riya', 'id': 'satyam.00258', 'emoji': '🎧'},
     {'name': 'Kabir', 'id': 'kabir_04', 'emoji': '⚡'},
   ];
 
