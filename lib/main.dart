@@ -298,7 +298,7 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       _HomeView(t: t, onOpenRun: () => setState(() => _tab = 1)),
       _RunView(t: t),
-      ChatView(t: t), // Live SKY Chat Core from lib/chat_view.dart
+      const ChatView(),
       _MusicView(t: t),
     ];
 
