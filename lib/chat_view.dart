@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'theme.dart';
+import 'main.dart';
 
 /// PULSE SKY — SKY CHAT CORE (Phase 1)
 /// Zero-Lag Dual-Tone Liquid Glass | 1-to-1 DM | 24h Stories | QR Pairing | Mood Rating
