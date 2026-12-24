@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "871631669859",
+    "project_id": "pulsesky",
+    "storage_bucket": "pulsesky.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:871631669859:android:c28e41917a586b143c4656",
+        "android_client_info": {
+          "package_name": "com.pulsesky.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWCCxaXLBnzUPoqOjeRntgDDvO1l7xiIk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
