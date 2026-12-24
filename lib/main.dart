@@ -5,8 +5,53 @@ import 'chat_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  runApp(const PulseSkyApp());
+
+  // Agar kisi widget me error aaye to crash ki jagah screen par dikhe
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Material(
+      color: const Color(0xFF0B0E14),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SingleChildScrollView(
+            child: SelectableText(
+              'UI Error:\n${details.exceptionAsString()}',
+              style: const TextStyle(color: Colors.redAccent, fontSize: 13),
+            ),
+          ),
+        ),
+      ),
+    );
+  };
+
+  String? startupError;
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    startupError = e.toString();
+  }
+
+  runApp(
+    startupError != null
+        ? MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Scaffold(
+              backgroundColor: const Color(0xFF0B0E14),
+              body: SafeArea(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: SelectableText(
+                      'Startup Error:\n$startupError',
+                      style: const TextStyle(color: Colors.redAccent, fontSize: 14),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          )
+        : const PulseSkyApp(),
+  );
 }
 
 /// 5 Locked Themes (Pure color variables = Zero Lag)
@@ -91,7 +136,6 @@ class PulseTheme {
     ),
   };
 }
-
 class PulseSkyApp extends StatefulWidget {
   const PulseSkyApp({super.key});
   @override
@@ -235,7 +279,6 @@ class _PulsePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PulsePainter old) => old.progress != progress;
 }
-
 /// 2. Main App Shell + Morphing Floating Capsule Nav
 class MainShell extends StatefulWidget {
   final PulseTheme theme;
@@ -542,7 +585,6 @@ class _RingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RingPainter old) => old.progress != progress;
 }
-
 /// VIEW 2: Activity & Live GPS Placeholder
 class _RunView extends StatelessWidget {
   final PulseTheme t;
