@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'dart:math' as math;
+import 'chat_view.dart';
 
-void main() => runApp(const PulseSkyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(const PulseSkyApp());
+}
 
 /// 5 Locked Themes (Pure color variables = Zero Lag)
 enum AppThemeType { midnight, ice, sunset, pastel, graphite }
 
 class PulseTheme {
   final String name;
-  final Color bg, surface, surface2, border, text, muted, accent, accent2;
+  final Color bg, surface, surface2, border, text, muted, accent, accent2, onAccent;
   const PulseTheme({
     required this.name,
     required this.bg,
@@ -19,6 +25,7 @@ class PulseTheme {
     required this.muted,
     required this.accent,
     required this.accent2,
+    required this.onAccent,
   });
 
   static const map = {
@@ -32,6 +39,7 @@ class PulseTheme {
       muted: Color(0xFF8F9BB3),
       accent: Color(0xFF7C5CFF),
       accent2: Color(0xFF00D4FF),
+      onAccent: Colors.white,
     ),
     AppThemeType.ice: PulseTheme(
       name: 'Ice Ocean',
@@ -43,6 +51,7 @@ class PulseTheme {
       muted: Color(0xFF85AFC9),
       accent: Color(0xFF38BDF8),
       accent2: Color(0xFF2DD4BF),
+      onAccent: Color(0xFF041018),
     ),
     AppThemeType.sunset: PulseTheme(
       name: 'Sunset Rose',
@@ -54,6 +63,7 @@ class PulseTheme {
       muted: Color(0xFFC49BA8),
       accent: Color(0xFFFF5C8A),
       accent2: Color(0xFFFF9E5C),
+      onAccent: Colors.white,
     ),
     AppThemeType.pastel: PulseTheme(
       name: 'Soft Pastel',
@@ -65,6 +75,7 @@ class PulseTheme {
       muted: Color(0xFF6E6585),
       accent: Color(0xFF8B72FF),
       accent2: Color(0xFFFF8FB1),
+      onAccent: Colors.white,
     ),
     AppThemeType.graphite: PulseTheme(
       name: 'Graphite',
@@ -76,6 +87,7 @@ class PulseTheme {
       muted: Color(0xFF9A9AA6),
       accent: Color(0xFFF2F2F5),
       accent2: Color(0xFFC9C9D2),
+      onAccent: Color(0xFF0E0E10),
     ),
   };
 }
@@ -111,8 +123,7 @@ class _PulseSkyAppState extends State<PulseSkyApp> {
     );
   }
 }
-
-/// 1. Pulse-to-Route Splash Screen (0.8s Zero-Lag Vector)
+/// 1. Pulse-to-Route Splash Screen (0.85s Zero-Lag Vector)
 class SplashGate extends StatefulWidget {
   final PulseTheme theme;
   final VoidCallback onCycleTheme;
@@ -175,6 +186,11 @@ class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateM
                 ],
               ),
             ),
+            const SizedBox(height: 4),
+            Text(
+              'ONE WORLD. EVERY CONNECTION.',
+              style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: t.muted, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),
@@ -220,7 +236,7 @@ class _PulsePainter extends CustomPainter {
   bool shouldRepaint(covariant _PulsePainter old) => old.progress != progress;
 }
 
-/// 2. Main App Shell + Morphing Floating Bottom Nav
+/// 2. Main App Shell + Morphing Floating Capsule Nav
 class MainShell extends StatefulWidget {
   final PulseTheme theme;
   final VoidCallback onCycleTheme;
@@ -239,7 +255,7 @@ class _MainShellState extends State<MainShell> {
     final pages = [
       _HomeView(t: t, onOpenRun: () => setState(() => _tab = 1)),
       _RunView(t: t),
-      _ChatView(t: t),
+      ChatView(t: t), // Live SKY Chat Core from lib/chat_view.dart
       _MusicView(t: t),
     ];
 
@@ -250,7 +266,6 @@ class _MainShellState extends State<MainShell> {
           children: [
             Column(
               children: [
-                // Top Header
                 Padding(
                   padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
                   child: Row(
@@ -348,7 +363,6 @@ class _MainShellState extends State<MainShell> {
 
   Widget _navItem(int idx, IconData icon, String label, PulseTheme t) {
     final active = _tab == idx;
-    final activeText = (t.name == 'Graphite') ? t.bg : Colors.white;
     return GestureDetector(
       onTap: () => setState(() => _tab = idx),
       child: AnimatedContainer(
@@ -361,10 +375,10 @@ class _MainShellState extends State<MainShell> {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: active ? activeText : t.muted),
+            Icon(icon, size: 20, color: active ? t.onAccent : t.muted),
             if (active) ...[
               const SizedBox(width: 6),
-              Text(label, style: TextStyle(color: activeText, fontSize: 13, fontWeight: FontWeight.w700)),
+              Text(label, style: TextStyle(color: t.onAccent, fontSize: 13, fontWeight: FontWeight.w700)),
             ],
           ],
         ),
@@ -372,7 +386,6 @@ class _MainShellState extends State<MainShell> {
     );
   }
 }
-
 /// VIEW 1: Home Dashboard
 class _HomeView extends StatelessWidget {
   final PulseTheme t;
@@ -381,8 +394,8 @@ class _HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final btnText = (t.name == 'Graphite') ? t.bg : Colors.white;
     return ListView(
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
       children: [
         Text('Today • Ready to move?', style: TextStyle(color: t.muted, fontSize: 13)),
@@ -439,7 +452,7 @@ class _HomeView extends StatelessWidget {
                     onPressed: onOpenRun,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: t.accent,
-                      foregroundColor: btnText,
+                      foregroundColor: t.onAccent,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       padding: const EdgeInsets.symmetric(vertical: 13),
                     ),
@@ -538,6 +551,7 @@ class _RunView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
       children: [
         Text('Activity Sheet', style: TextStyle(color: t.muted, fontSize: 12)),
@@ -564,55 +578,6 @@ class _RunView extends StatelessWidget {
   }
 }
 
-/// VIEW 3: Chat Division (2.5D Avatar)
-class _ChatView extends StatelessWidget {
-  final PulseTheme t;
-  const _ChatView({required this.t});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
-      children: [
-        Text("Let's Stay Connected", style: TextStyle(color: t.text, fontSize: 22, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 14),
-        SizedBox(
-                    height: 82,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              _avatarBubble('🎧', 'Aarav', true, t),
-              _avatarBubble('🔥', 'Riya', false, t),
-              _avatarBubble('⚡', 'Kabir', false, t),
-              _avatarBubble('🌟', 'Meera', false, t),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _avatarBubble(String emoji, String name, bool live, PulseTheme t) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 14),
-      child: Column(children: [
-        Container(
-          width: 54,
-          height: 54,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: t.surface2,
-            border: Border.all(color: live ? t.accent : t.border, width: 2),
-          ),
-          child: Center(child: Text(emoji, style: const TextStyle(fontSize: 22))),
-        ),
-        const SizedBox(height: 4),
-        Text(name, style: TextStyle(color: t.text, fontSize: 11)),
-      ]),
-    );
-  }
-}
-
 /// VIEW 4: Music View
 class _MusicView extends StatelessWidget {
   final PulseTheme t;
@@ -621,6 +586,7 @@ class _MusicView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 100),
       children: [
         Container(
@@ -649,4 +615,3 @@ class _MusicView extends StatelessWidget {
     );
   }
 }
-
